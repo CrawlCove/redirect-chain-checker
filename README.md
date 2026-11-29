@@ -1,10 +1,10 @@
-<a href="https://crawlcove.com/download?utm_source=github&utm_medium=readme&utm_campaign=redirect-chain-checker"><img src="https://raw.githubusercontent.com/CrawlCove/.github/main/banners/redirect-chain-checker.svg" width="1200" alt="redirect-chain-checker: Follow every hop of a URL's redirects and flag chains, loops, HTTPS downgrades, meta refreshes and redirects to error pages." /></a>
+<a href="https://crawlcove.com/download?utm_source=github&utm_medium=referral&utm_campaign=redirect-chain-checker"><img src="https://raw.githubusercontent.com/CrawlCove/.github/main/banners/redirect-chain-checker.svg" width="1200" alt="redirect-chain-checker: Follow every hop of a URL's redirects and flag chains, loops, HTTPS downgrades, meta refreshes and redirects to error pages." /></a>
 
 # redirect-chain-checker
 
 A **redirect chain checker** CLI: follow every hop of a URL's redirects, see each status code and Location, and find out when a chain, loop, HTTPS downgrade, meta refresh or redirect to a 404 is costing you crawl budget and link equity. Exit code 1 in CI when it matters.
 
-Prefer a browser? The same check runs at [crawlcove.com/tools/redirect-checker](https://crawlcove.com/tools/redirect-checker?utm_source=github&utm_medium=redirect-chain-checker).
+Prefer a browser? The same check runs at [crawlcove.com/tools/redirect-checker](https://crawlcove.com/tools/redirect-checker?utm_source=github&utm_medium=referral&utm_campaign=redirect-chain-checker).
 
 <img src="docs/demo.svg" width="980" alt="Terminal recording: the checker follows a trailing-slash 301, flags a meta refresh and an http to https hop on the SEO test site">
 
@@ -97,7 +97,7 @@ Scheme-less URLs are tried over HTTPS. Exit codes: `0` clean (or only non-gated 
 
 ## Works with CrawlCove
 
-This checks the URLs you give it. [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=redirect-chain-checker), the desktop SEO crawler, finds every redirect chain across a whole site, including the internal links that point at the start of each chain, which is what you actually have to fix.
+This checks the URLs you give it. [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=referral&utm_campaign=redirect-chain-checker), the desktop SEO crawler, finds every redirect chain across a whole site, including the internal links that point at the start of each chain, which is what you actually have to fix.
 
 ## Related tools
 

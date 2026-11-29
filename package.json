@@ -34,7 +34,7 @@
     "type": "git",
     "url": "https://github.com/CrawlCove/redirect-chain-checker.git"
   },
-  "homepage": "https://crawlcove.com/tools/redirect-checker?utm_source=github&utm_medium=redirect-chain-checker",
+  "homepage": "https://crawlcove.com/tools/redirect-checker?utm_source=github&utm_medium=referral&utm_campaign=redirect-chain-checker",
   "dependencies": {
     "commander": "^15.0.0"
   },
