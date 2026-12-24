@@ -1,3 +1,4 @@
+import { closingHost, settle } from './closingHost.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import { analyse, checkRedirects, DEFAULT_FOLLOW_OPTIONS } from '../src/check.js'
 import { FixtureServer } from './fixtureServer.js'
@@ -102,5 +103,18 @@ describe('analyse (pure)', () => {
   it('a 308 is permanent and raises nothing; a 307 is temporary advice', () => {
     expect(analyse('https://a.test/', followed([{ url: 'https://a.test/', status: 308, location: 'https://a.test/b' }, { url: 'https://a.test/b', status: 200, location: null }])).findings).toEqual([])
     expect(analyse('https://a.test/', followed([{ url: 'https://a.test/', status: 307, location: 'https://a.test/b' }, { url: 'https://a.test/b', status: 200, location: null }])).findings.map((f) => f.code)).toEqual(['temporary-redirect'])
+  })
+})
+
+describe('a host that closes the connection after a large response', () => {
+  it('is followed to the end', async () => {
+    const host = await closingHost()
+    try {
+      const report = await checkRedirects(host.base + '/r')
+      expect(report.finalStatus).toBe(200)
+      await settle()
+    } finally {
+      host.stop()
+    }
   })
 })

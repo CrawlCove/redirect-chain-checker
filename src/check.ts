@@ -93,12 +93,9 @@ export async function followRedirects(url: string, opts: FollowOptions = DEFAULT
     let res: Response
     try {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), opts.timeoutMs)
-      try {
-        res = await doFetch(current, { redirect: 'manual', headers: { 'user-agent': opts.userAgent }, signal: controller.signal })
-      } finally {
-        clearTimeout(timer)
-      }
+      // Not cleared once the headers are in, so a body that stalls is given up on too.
+      setTimeout(() => controller.abort(), opts.timeoutMs).unref()
+      res = await doFetch(current, { redirect: 'manual', headers: { 'user-agent': opts.userAgent }, signal: controller.signal })
     } catch (err) {
       const name = err instanceof Error ? err.name : String(err)
       return { hops, finalStatus: null, fetchError: name === 'AbortError' ? 'TIMEOUT' : (err as Error).message || name, bodyHead: null, loopAt: null, tooManyHops: false }
@@ -133,6 +130,8 @@ export async function followRedirects(url: string, opts: FollowOptions = DEFAULT
       }
       return { hops, finalStatus: res.status, fetchError: null, bodyHead, loopAt: null, tooManyHops: false }
     }
+    // Never leave a body unread: undici throws outside any promise when the host then hangs up.
+    await res.body?.cancel().catch(() => {})
     current = location
   }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-24)
+
+- No longer stops with `ERR_ASSERTION` when a redirect carries a large page and
+  the host then closes the connection.
+- `--timeout` covers the final page as well as its headers, so a server that
+  stalls half way can no longer hang the check.
+
 ## 1.0.0 — 2026-09-29
 
 Initial release.
