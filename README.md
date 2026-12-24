@@ -44,7 +44,7 @@ http://crawlcove.github.io/seo-test-site/
 npx github:CrawlCove/redirect-chain-checker https://example.com/old-page
 
 # global command, from the release tarball:
-npm install -g https://github.com/CrawlCove/redirect-chain-checker/archive/refs/tags/v1.0.0.tar.gz
+npm install -g https://github.com/CrawlCove/redirect-chain-checker/archive/refs/tags/v1.0.1.tar.gz
 redirect-chain-checker --version
 ```
 
