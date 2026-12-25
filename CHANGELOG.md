@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 (2026-12-25)
+
+- `--file` reads CSV files, taking the first column of addresses: a crawl export,
+  a redirect map, a Search Console export. A line such as `https://example.com/,200`
+  was requested whole, answered 404 and printed "no findings".
+- UTF-16 files (Excel's "Unicode Text", PowerShell's `>`) are read, and a heading
+  line such as `URL` is skipped.
+- A missing or empty file says so in one line and exits with code 2.
+
 ## 1.0.2 (2026-12-25)
 
 - `localhost:3000` and private addresses without a scheme are tried over http.

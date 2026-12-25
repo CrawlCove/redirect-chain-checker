@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { Command } from 'commander';
 import { withScheme } from './address.js';
 import { ALL_FINDING_CODES, checkRedirects, DEFAULT_FAIL_ON, DEFAULT_FOLLOW_OPTIONS } from './check.js';
+import { decodeList, readList } from './list.js';
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const program = new Command();
 program
@@ -10,7 +11,7 @@ program
     .description('Follow every hop of a URL’s redirects and flag chains, loops, HTTPS downgrades, meta refreshes and redirects to errors.')
     .version(version)
     .argument('[urls...]', 'URLs to check')
-    .option('--file <path>', 'read URLs from a file, one per line (# comments allowed)')
+    .option('--file <path>', 'read URLs from a file: one per line (# comments allowed), or the first column of addresses in a CSV')
     .option('--max-hops <n>', 'give up after this many redirects', String(DEFAULT_FOLLOW_OPTIONS.maxHops))
     .option('--timeout <ms>', 'per-request timeout', String(DEFAULT_FOLLOW_OPTIONS.timeoutMs))
     .option('--json', 'print JSON instead of a table', false)
@@ -18,10 +19,19 @@ program
     .action(async (urls, opts) => {
     const list = [...urls];
     if (opts.file) {
-        list.push(...readFileSync(opts.file, 'utf8')
-            .split(/\r?\n/)
-            .map((l) => l.trim())
-            .filter((l) => l && !l.startsWith('#')));
+        try {
+            list.push(...readList(decodeList(readFileSync(opts.file))));
+        }
+        catch (err) {
+            console.error(`Could not read ${opts.file}: ${err.message}`);
+            process.exitCode = 2;
+            return;
+        }
+        if (list.length === 0) {
+            console.error(`No addresses found in ${opts.file}.`);
+            process.exitCode = 2;
+            return;
+        }
     }
     if (list.length === 0) {
         program.help({ error: true });

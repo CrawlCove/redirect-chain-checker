@@ -44,7 +44,7 @@ http://crawlcove.github.io/seo-test-site/
 npx github:CrawlCove/redirect-chain-checker https://example.com/old-page
 
 # global command, from the release tarball:
-npm install -g https://github.com/CrawlCove/redirect-chain-checker/archive/refs/tags/v1.0.2.tar.gz
+npm install -g https://github.com/CrawlCove/redirect-chain-checker/archive/refs/tags/v1.1.0.tar.gz
 redirect-chain-checker --version
 ```
 
@@ -54,7 +54,7 @@ redirect-chain-checker --version
 
 ```sh
 redirect-chain-checker <url...> [options]
-redirect-chain-checker --file urls.txt      # one URL per line, # comments allowed
+redirect-chain-checker --file urls.txt      # one URL per line (# comments allowed), or a CSV export
 
 Options:
   --max-hops <n>       give up after this many redirects (default 10)
