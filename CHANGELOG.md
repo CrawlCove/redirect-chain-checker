@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (2026-12-25)
+
+- `localhost:3000` and private addresses without a scheme are tried over http.
+  They were tried over https, which a development server rarely has.
+- An address in quotes or <angle brackets>, or with a slip in `https://`, is read.
+
 ## 1.0.1 (2026-12-24)
 
 - No longer stops with `ERR_ASSERTION` when a redirect carries a large page and

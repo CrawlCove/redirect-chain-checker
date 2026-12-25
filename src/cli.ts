@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs'
 import { Command } from 'commander'
+import { withScheme } from './address.js'
 import { ALL_FINDING_CODES, checkRedirects, DEFAULT_FAIL_ON, DEFAULT_FOLLOW_OPTIONS, type FindingCode, type RedirectReport } from './check.js'
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
@@ -40,7 +41,7 @@ program
 
     const reports: RedirectReport[] = []
     for (const url of list) {
-      const target = /^https?:\/\//i.test(url) ? url : `https://${url}`
+      const target = withScheme(url)
       reports.push(await checkRedirects(target, { ...DEFAULT_FOLLOW_OPTIONS, maxHops: Number(opts.maxHops), timeoutMs: Number(opts.timeout) }))
     }
 
