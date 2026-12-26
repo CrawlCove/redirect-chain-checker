@@ -117,7 +117,7 @@ export async function followRedirects(url: string, opts: FollowOptions = DEFAULT
       let bodyHead: string | null = null
       if (res.status === 200 && /text\/html/i.test(type)) {
         try {
-          bodyHead = (await res.text()).slice(0, 4096)
+          bodyHead = (await res.text()).slice(0, 262_144)
         } catch {
           bodyHead = null
         }
@@ -136,7 +136,34 @@ export async function followRedirects(url: string, opts: FollowOptions = DEFAULT
   }
 }
 
-const META_REFRESH_RE = /<meta[^>]+http-equiv\s*=\s*["']?refresh["']?[^>]*content\s*=\s*["']?\s*(\d+)\s*;\s*url\s*=\s*([^"'>\s]+)/i
+/**
+ * A refresh's `content`, by the HTML standard's "shared declarative refresh steps":
+ * `0;url=/x`, `0, /x` and `.5 URL='/x'` all move, `url=/x` without a number does
+ * nothing, and `300` on its own is a reload.
+ */
+export function parseRefresh(content: string): { seconds: number; to: string } | null {
+  const m = /^[ \t\n\f\r]*(?:(\d+)[\d.]*|\.[\d.]*)(?=[ \t\n\f\r;,])[ \t\n\f\r]*[;,]?[ \t\n\f\r]*(?:url[ \t\n\f\r]*=[ \t\n\f\r]*)?([\s\S]*)$/i.exec(content)
+  if (m === null) return null
+  let to = m[2]
+  if (to[0] === '"' || to[0] === "'") to = to.slice(1).split(to[0])[0]
+  to = to.trim()
+  return to === '' || /^javascript:/i.test(to) ? null : { seconds: Number(m[1] ?? 0), to }
+}
+
+/** The first meta refresh that goes somewhere; not one in a comment, a script or a <noscript>. */
+function metaRefresh(html: string): { seconds: number; to: string } | null {
+  const live = html.replace(/<!--[\s\S]*?(?:-->|$)|<(script|style|noscript|template)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, '')
+  const attr = (tag: string, name: string): string => {
+    const m = new RegExp(`[\\s"'/]${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i').exec(tag)
+    return (m?.[1] ?? m?.[2] ?? m?.[3] ?? '').replace(/&amp;|&#0*38;/gi, '&').replace(/&quot;/gi, '"').replace(/&#0*39;|&apos;/gi, "'")
+  }
+  for (const tag of live.match(/<meta\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi) ?? []) {
+    if (attr(tag, 'http-equiv').trim().toLowerCase() !== 'refresh') continue
+    const found = parseRefresh(attr(tag, 'content'))
+    if (found !== null) return found
+  }
+  return null
+}
 
 /** Pure: derive findings from what followRedirects observed. */
 export function analyse(url: string, f: Followed): RedirectReport {
@@ -166,16 +193,21 @@ export function analyse(url: string, f: Followed): RedirectReport {
     findings.push({ code: 'redirect-to-error', message: `the chain ends at ${finalUrl} with HTTP ${f.finalStatus}` })
 
   if (f.bodyHead) {
-    const m = META_REFRESH_RE.exec(f.bodyHead)
-    if (m) findings.push({ code: 'meta-refresh', message: `${finalUrl} redirects again with a meta refresh (${m[1]}s → ${m[2]}); search engines treat this as a weak redirect` })
+    const m = metaRefresh(f.bodyHead)
+    const target = m === null ? null : safeUrl(m.to, finalUrl)
+    if (m !== null && target?.href.split('#')[0] !== finalUrl.split('#')[0])
+      findings.push({
+        code: 'meta-refresh',
+        message: `${finalUrl} redirects again with a meta refresh (${m.seconds}s → ${m.to}); Google reads ${m.seconds === 0 ? 'an instant one as permanent' : 'a delayed one as temporary'}, a 301 from the server does it in one step`
+      })
   }
 
   return { url, hops: f.hops, finalUrl, finalStatus: f.finalStatus, fetchError: f.fetchError, redirectCount: redirects.length, findings }
 }
 
-function safeUrl(u: string): URL | null {
+function safeUrl(u: string, base?: string): URL | null {
   try {
-    return new URL(u)
+    return new URL(u, base)
   } catch {
     return null
   }
