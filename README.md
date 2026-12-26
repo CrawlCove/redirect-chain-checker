@@ -44,7 +44,7 @@ http://crawlcove.github.io/seo-test-site/
 npx github:CrawlCove/redirect-chain-checker https://example.com/old-page
 
 # global command, from the release tarball:
-npm install -g https://github.com/CrawlCove/redirect-chain-checker/archive/refs/tags/v1.1.0.tar.gz
+npm install -g https://github.com/CrawlCove/redirect-chain-checker/archive/refs/tags/v1.1.1.tar.gz
 redirect-chain-checker --version
 ```
 
@@ -91,7 +91,7 @@ Scheme-less URLs are tried over HTTPS. Exit codes: `0` clean (or only non-gated 
 | `https-to-http` | A secure page redirecting to an insecure one drops the padlock and can be flagged as mixed content. | Make the target HTTPS. |
 | `http-to-https` | Fine as a safety net, but every internal link that starts on HTTP costs a hop. | Link to the HTTPS URL directly; keep the redirect for old links. |
 | `temporary-redirect` | 302/307 tell search engines the old URL may return, so ranking signals may stay on the old URL. | Use 301 (or 308) for a permanent move. |
-| `meta-refresh` | A `<meta http-equiv="refresh">` after the HTTP redirects finish is a slow, weak redirect that some crawlers ignore. | Replace with a server-side 301. |
+| `meta-refresh` | A `<meta http-equiv="refresh">` after the HTTP redirects finish is one more step. Google reads an instant one as a permanent redirect and a delayed one as temporary. | Replace with a server-side 301. |
 | `redirect-to-error` | The chain ends on a 4xx/5xx, which is a slow way of losing the page. | Redirect to the live equivalent, or return 410 directly. |
 | `fetch-error` | Something in the chain did not respond (DNS, TLS, timeout). | Check the host in the last hop shown. |
 

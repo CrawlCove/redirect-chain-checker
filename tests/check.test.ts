@@ -118,3 +118,25 @@ describe('a host that closes the connection after a large response', () => {
     }
   })
 })
+
+describe('meta refresh', () => {
+  const on = async (head: string): Promise<string[]> => {
+    const r = await checkRedirects('https://a.test/', { ...DEFAULT_FOLLOW_OPTIONS, fetch: async () => new Response(`<html><head>${head}</head></html>`, { headers: { 'content-type': 'text/html' } }) })
+    return r.findings.map((f) => f.code)
+  }
+  const meta = (content: string): string => `<meta http-equiv="refresh" content="${content.replace(/"/g, '&quot;')}">`
+
+  it.each(['0;url=/b', '0, /b', '0;/b', '0 url=/b', '.5;url=/b', '0.5; URL = "/b"', "1;url='/b' x", '5;url=/b'])('finds %s', async (content) => {
+    expect(await on(meta(content))).toEqual(['meta-refresh'])
+  })
+  it.each(['300', '0;', '0;url=', 'url=/b', '0abc;url=/b', '0;url=javascript:x()', '60;url=https://a.test/'])('leaves %s alone', async (content) => {
+    expect(await on(meta(content))).toEqual([])
+  })
+  it('finds one with content first, or far down the head', async () => {
+    expect(await on('<meta content="0;URL=/b" http-equiv=Refresh>')).toEqual(['meta-refresh'])
+    expect(await on('<meta name="x" content="y">'.repeat(400) + meta('0;url=/b'))).toEqual(['meta-refresh'])
+  })
+  it('leaves one in a comment, a script or noscript alone', async () => {
+    for (const [a, b] of [['<!--', '-->'], ['<script>var s=`', '`</script>'], ['<noscript>', '</noscript>']]) expect(await on(a + meta('0;url=/b') + b)).toEqual([])
+  })
+})

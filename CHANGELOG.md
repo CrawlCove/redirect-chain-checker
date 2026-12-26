@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 (2026-12-26)
+
+- A meta refresh is read as a browser reads it: `content` before `http-equiv`, a quoted
+  address, `0.5;url=`, `0, /page` and one further down the head are found. One in a comment,
+  a script or a `<noscript>`, and a page that only reloads itself, are not reported.
+- The message says what Google does with it: an instant refresh counts as permanent, a
+  delayed one as temporary.
+
 ## 1.1.0 (2026-12-25)
 
 - `--file` reads CSV files, taking the first column of addresses: a crawl export,

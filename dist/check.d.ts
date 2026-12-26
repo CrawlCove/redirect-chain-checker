@@ -46,6 +46,15 @@ interface Followed {
     tooManyHops: boolean;
 }
 export declare function followRedirects(url: string, opts?: FollowOptions): Promise<Followed>;
+/**
+ * A refresh's `content`, by the HTML standard's "shared declarative refresh steps":
+ * `0;url=/x`, `0, /x` and `.5 URL='/x'` all move, `url=/x` without a number does
+ * nothing, and `300` on its own is a reload.
+ */
+export declare function parseRefresh(content: string): {
+    seconds: number;
+    to: string;
+} | null;
 /** Pure: derive findings from what followRedirects observed. */
 export declare function analyse(url: string, f: Followed): RedirectReport;
 /** Follow + analyse in one call. */
