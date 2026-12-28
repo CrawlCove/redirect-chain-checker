@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 (2026-12-28)
+
+- No language is asked for. Node adds `accept-language: *` to every request, and some sites cannot read it:
+  rhs.org.uk answers that with 404 on every page.
+
 ## 1.1.1 (2026-12-26)
 
 - A meta refresh is read as a browser reads it: `content` before `http-equiv`, a quoted

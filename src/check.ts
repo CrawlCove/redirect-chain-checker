@@ -1,3 +1,10 @@
+
+/**
+ * Node's fetch sends `accept-language: *` when nothing is set, and some sites
+ * cannot read it: rhs.org.uk answered 404 on every page, mozilla.org a redirect.
+ * Search engines send no such header. fetch cannot leave it out, but it can be empty.
+ */
+const NO_LANGUAGE = ''
 /**
  * Follow a URL's redirects one hop at a time (so every hop is observable) and
  * analyse the chain. Network in `followRedirects`, pure analysis in `analyse`.
@@ -95,7 +102,7 @@ export async function followRedirects(url: string, opts: FollowOptions = DEFAULT
       const controller = new AbortController()
       // Not cleared once the headers are in, so a body that stalls is given up on too.
       setTimeout(() => controller.abort(), opts.timeoutMs).unref()
-      res = await doFetch(current, { redirect: 'manual', headers: { 'user-agent': opts.userAgent }, signal: controller.signal })
+      res = await doFetch(current, { redirect: 'manual', headers: { 'user-agent': opts.userAgent, 'accept-language': NO_LANGUAGE }, signal: controller.signal })
     } catch (err) {
       const name = err instanceof Error ? err.name : String(err)
       return { hops, finalStatus: null, fetchError: name === 'AbortError' ? 'TIMEOUT' : (err as Error).message || name, bodyHead: null, loopAt: null, tooManyHops: false }
